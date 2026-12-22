@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/*.csv
+mlflow.db
+mlartifacts/
+mlflow-data/
+mlruns/
+reports/predictions.csv
+*.pyc
+reports/*.log
