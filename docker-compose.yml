@@ -1,0 +1,22 @@
+# Stack locale : serveur MLflow (suivi + registre), API de scoring, tableau de bord.
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/mlartifacts
+    volumes: ["./mlflow-data:/mlflow"]
+    ports: ["5000:5000"]
+  api:
+    build: .
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes: ["./reports:/app/reports"]
+    ports: ["8000:8000"]
+    depends_on: [mlflow]
+  dashboard:
+    build: .
+    command: streamlit run dashboard.py --server.port 8501 --server.address 0.0.0.0
+    environment:
+      API_URL: http://api:8000
+    volumes: ["./reports:/app/reports"]
+    ports: ["8501:8501"]
+    depends_on: [api]
